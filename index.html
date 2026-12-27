@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vijayasthambh Foundation | Official Portal</title>
+  <meta name="description" content="Official portal of Vijayasthambh Foundation — Events, Competitions, Membership, and Administration." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="bg-slate-950 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-amber-500 flex items-center justify-center font-bold text-slate-950 text-lg">
+          VF
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight text-amber-400">Vijayasthambh Foundation</h1>
+          <p class="text-[11px] text-slate-300">Official Public & Administration Portal</p>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-5 text-sm">
+        <a href="#events" class="hover:text-amber-400">Events</a>
+        <a href="#competitions" class="hover:text-amber-400">Competitions</a>
+        <a href="#join" class="hover:text-amber-400">Join Our Team</a>
+        <button onclick="openModal('loginModal')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-1.5 rounded-lg">
+          Login
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-amber-900 text-white py-16 px-4">
+    <div class="max-w-5xl mx-auto text-center">
+      <span class="inline-block bg-amber-500/20 text-amber-300 text-xs font-semibold px-3 py-1 rounded-full mb-4">
+        Official Portal
+      </span>
+      <h2 class="text-3xl md:text-5xl font-bold mb-4">
+        Welcome to <span class="text-amber-400">Vijayasthambh Foundation</span>
+      </h2>
+      <p class="text-slate-300 max-w-2xl mx-auto mb-8">
+        Participate in live events & multiple competitions, track your results and marks, and become a verified official member with ID format <strong class="text-amber-300">VFMEM00XXXX</strong>.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="#competitions" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-6 py-3 rounded-lg">
+          Explore Competitions
+        </a>
+        <a href="#join" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-6 py-3 rounded-lg">
+          Join Our Team
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-10 space-y-12 flex-1 w-full">
+
+    <!-- Status Banner -->
+    <div id="dbStatus" class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-lg text-sm">
+      Connecting to Vijayasthambh Foundation database...
+    </div>
+
+    <!-- Live Events -->
+    <section id="events">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-2xl font-bold text-slate-900">Upcoming Events</h3>
+      </div>
+      <div id="eventsList" class="grid md:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-sm text-slate-500">
+          No events published yet. Add events from the Official Dashboard.
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Competitions -->
+    <section id="competitions">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-2xl font-bold text-slate-900">Live Competitions</h3>
+      </div>
+      <div id="competitionsList" class="grid md:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-sm text-slate-500">
+          No active competitions yet. Add competitions from the Official Dashboard.
+        </div>
+      </div>
+    </section>
+
+    <!-- Join Our Team -->
+    <section id="join" class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm max-w-2xl mx-auto">
+      <h3 class="text-2xl font-bold text-slate-900 mb-1">Join Our Team</h3>
+      <p class="text-sm text-slate-500 mb-6">Apply for official membership (ID format: <strong>VFMEM00XXXX</strong>).</p>
+      <form id="membershipForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Full Name</label>
+          <input id="memName" type="text" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="Enter your full name" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Father's Name</label>
+          <input id="memFather" type="text" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="Enter father's name" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Aadhaar Last 4 Digits (for verification)</label>
+          <input id="memAadhaar" type="text" maxlength="4" pattern="[0-9]{4}" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="e.g. 1234" />
+        </div>
+        <button type="submit" class="w-full bg-slate-950 hover:bg-slate-800 text-amber-400 font-semibold py-2.5 rounded-lg">
+          Submit Membership Application
+        </button>
+        <p id="memMsg" class="text-sm mt-2"></p>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 text-slate-400 text-center py-5 text-xs mt-12">
+    © 2026 Vijayasthambh Foundation. All rights reserved.
+  </footer>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl relative">
+      <button onclick="closeModal('loginModal')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      <h3 class="text-xl font-bold mb-1">Login</h3>
+      <p class="text-xs text-slate-500 mb-4">Sign in or create your Vijayasthambh Foundation account.</p>
+      <form id="authForm" class="space-y-3">
+        <input id="authEmail" type="email" required placeholder="Email address" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <input id="authPass" type="password" required placeholder="Password" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold py-2 rounded-lg text-sm">
+          Login
+        </button>
+      </form>
+      <p id="authMsg" class="text-xs mt-3 text-center"></p>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://fpufzeobsbwqjhkfdhfn.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_iEzrbEktlSv9qCQlyI2uJQ_98NLuIa6";
+
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    async function loadPortalData() {
+      const statusEl = document.getElementById("dbStatus");
+      try {
+        const { data: events, error: evErr } = await sb.from("events").select("*").order("created_at", { ascending: false });
+        const { data: comps, error: cpErr } = await sb.from("competitions").select("*").order("created_at", { ascending: false });
+
+        if (evErr || cpErr) {
+          statusEl.className = "bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-lg text-sm";
+          statusEl.textContent = "Database connected — please check your Publishable Key or RLS policies in Supabase.";
+          return;
+        }
+
+        statusEl.textContent = "Live & Connected to Vijayasthambh Foundation Database!";
+
+        if (events && events.length > 0) {
+          document.getElementById("eventsList").innerHTML = events.map(e => `
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+              <h4 class="font-bold text-slate-900">${e.title}</h4>
+              <p class="text-xs text-amber-600 mt-1">${e.event_date || "Upcoming"} • ${e.location || "Online"}</p>
+              <p class="text-sm text-slate-600 mt-2">${e.description || ""}</p>
+            </div>
+          `).join("");
+        }
+
+        if (comps && comps.length > 0) {
+          document.getElementById("competitionsList").innerHTML = comps.map(c => `
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+              <span class="inline-block text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-semibold">${c.category || "Competition"}</span>
+              <h4 class="font-bold text-slate-900 mt-2">${c.title}</h4>
+              <p class="text-sm text-slate-600 mt-1">${c.description || ""}</p>
+              <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+                <span>Points: <strong>${c.points || 10}</strong></span>
+                <span class="uppercase font-semibold ${c.status === 'active' ? 'text-emerald-600' : 'text-slate-400'}">${c.status}</span>
+              </div>
+            </div>
+          `).join("");
+        }
+      } catch (err) {
+        statusEl.className = "bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm";
+        statusEl.textContent = "Error connecting to database: " + err.message;
+      }
+    }
+
+    document.getElementById("membershipForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("memMsg");
+      msg.textContent = "Submitting...";
+      const { error } = await sb.from("memberships").insert([{
+        full_name: document.getElementById("memName").value,
+        father_name: document.getElementById("memFather").value,
+        aadhaar_last4: document.getElementById("memAadhaar").value,
+        status: "pending"
+      }]);
+      if (error) {
+        msg.className = "text-sm mt-2 text-red-600";
+        msg.textContent = "Error: " + error.message;
+      } else {
+        msg.className = "text-sm mt-2 text-emerald-600";
+        msg.textContent = "Application submitted! Waiting for official approval.";
+        e.target.reset();
+      }
+    });
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("authMsg");
+      const email = document.getElementById("authEmail").value;
+      const password = document.getElementById("authPass").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        msg.className = "text-xs mt-3 text-center text-red-600";
+        msg.textContent = error.message;
+      } else {
+        msg.className = "text-xs mt-3 text-center text-emerald-600";
+        msg.textContent = "Login successful!";
+        setTimeout(() => closeModal("loginModal"), 800);
+      }
+    });
+
+    loadPortalData();
+  </script>
+</body>
+</html>
