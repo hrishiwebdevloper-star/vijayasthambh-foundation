@@ -96,7 +96,7 @@
         </div>
         <div class="grid sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-sm font-medium mb-1">Passport Photo (optional in demo)</label>
+            <label class="block text-sm font-medium mb-1">Passport Photo</label>
             <input id="memPhoto" type="file" accept="image/*" class="w-full text-xs border border-slate-300 rounded-lg p-2" />
           </div>
           <div>
@@ -155,6 +155,31 @@
       </div>
     </div>
 
+    <!-- Admin & CMD Staff Credential Creator -->
+    <div id="staffCreatorBox" class="hidden bg-amber-50 border border-amber-300 p-5 rounded-2xl space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h4 class="font-bold text-lg text-slate-900">Create Official / Staff Login Credentials</h4>
+          <p class="text-xs text-slate-600">Only Admin &amp; CMD can create CMD, Director, or Official accounts. Self-signup is disabled for officials.</p>
+        </div>
+        <span class="text-xs font-semibold bg-slate-950 text-amber-400 px-3 py-1 rounded-full">Admin &amp; CMD Equal Access</span>
+      </div>
+      <form id="createStaffForm" class="grid sm:grid-cols-4 gap-3">
+        <input id="staffName" type="text" required placeholder="Full Name" class="border rounded-lg px-3 py-2 text-sm bg-white" />
+        <input id="staffEmail" type="email" required placeholder="Official Email" class="border rounded-lg px-3 py-2 text-sm bg-white" />
+        <input id="staffPass" type="password" minlength="6" required placeholder="Password (min 6)" class="border rounded-lg px-3 py-2 text-sm bg-white" />
+        <select id="staffRole" class="border rounded-lg px-3 py-2 text-sm bg-white">
+          <option value="cmd">CMD (Equal to Admin)</option>
+          <option value="director">Director</option>
+          <option value="official">Official</option>
+        </select>
+        <button type="submit" class="sm:col-span-4 bg-slate-950 hover:bg-slate-800 text-amber-400 font-semibold py-2 rounded-lg text-sm">
+          Create Official Login
+        </button>
+      </form>
+      <p id="staffMsg" class="text-xs font-medium"></p>
+    </div>
+
     <div class="grid md:grid-cols-2 gap-6">
       <!-- Create Event -->
       <form id="createEventForm" class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
@@ -193,6 +218,17 @@
         <p class="text-slate-400">Click Refresh after logging in as an official.</p>
       </div>
     </div>
+
+    <!-- Marks & Winner Certificate Approval -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-3">
+        <h4 class="font-bold text-lg">Submissions, Marks &amp; Winner Approval</h4>
+        <button onclick="loadAllSubmissions()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg">Refresh</button>
+      </div>
+      <div id="allSubmissionsList" class="space-y-2 text-sm">
+        <p class="text-slate-400">Click Refresh after logging in as an official.</p>
+      </div>
+    </div>
   </section>
 
   <!-- Footer -->
@@ -200,16 +236,20 @@
     © 2026 Vijayasthambh Foundation. All rights reserved.
   </footer>
 
-  <!-- Auth Modal (Login + Create Account) -->
+  <!-- Auth Modal (Public Login/Signup + Official Login Modes) -->
   <div id="authModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl relative space-y-4">
       <button onclick="closeModal('authModal')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 text-xl">&times;</button>
-      <div class="flex gap-2 border-b pb-2">
-        <button id="tabLoginBtn" onclick="setAuthMode('login')" class="font-semibold text-sm px-3 py-1 rounded bg-slate-950 text-amber-400">Login</button>
-        <button id="tabSignupBtn" onclick="setAuthMode('signup')" class="font-semibold text-sm px-3 py-1 rounded text-slate-600 hover:bg-slate-100">Create Account</button>
+      <div class="flex flex-wrap gap-1.5 border-b pb-2">
+        <button id="tabLoginBtn" onclick="setAuthMode('login')" class="font-semibold text-xs px-2.5 py-1.5 rounded bg-slate-950 text-amber-400">Login</button>
+        <button id="tabSignupBtn" onclick="setAuthMode('signup')" class="font-semibold text-xs px-2.5 py-1.5 rounded text-slate-600 hover:bg-slate-100">Create Account</button>
+        <button id="tabAdminBtn" onclick="setAuthMode('admin')" class="font-semibold text-xs px-2.5 py-1.5 rounded text-slate-600 hover:bg-slate-100">Admin Login</button>
+        <button id="tabCmdBtn" onclick="setAuthMode('cmd')" class="font-semibold text-xs px-2.5 py-1.5 rounded text-slate-600 hover:bg-slate-100">CMD Login</button>
       </div>
 
-      <button onclick="handleGoogleLogin()" class="w-full border border-slate-300 hover:bg-slate-50 py-2 rounded-lg text-sm font-medium">
+      <p id="authHint" class="text-xs text-slate-500">Public users can login or create an account.</p>
+
+      <button id="googleAuthBtn" onclick="handleGoogleLogin()" class="w-full border border-slate-300 hover:bg-slate-50 py-2 rounded-lg text-sm font-medium">
         Verify &amp; Continue with Google
       </button>
 
@@ -253,20 +293,32 @@
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
       });
       if (tab === "profile") loadProfileData();
-      if (tab === "official") loadMemberships();
+      if (tab === "official") { loadMemberships(); loadAllSubmissions(); }
     }
 
     function setAuthMode(mode) {
       authMode = mode;
       const isSignup = mode === "signup";
+      const isOfficialMode = mode === "admin" || mode === "cmd";
       document.getElementById("authName").classList.toggle("hidden", !isSignup);
-      document.getElementById("authSubmitBtn").textContent = isSignup ? "Create Account" : "Login";
-      document.getElementById("tabLoginBtn").className = isSignup
-        ? "font-semibold text-sm px-3 py-1 rounded text-slate-600 hover:bg-slate-100"
-        : "font-semibold text-sm px-3 py-1 rounded bg-slate-950 text-amber-400";
-      document.getElementById("tabSignupBtn").className = isSignup
-        ? "font-semibold text-sm px-3 py-1 rounded bg-slate-950 text-amber-400"
-        : "font-semibold text-sm px-3 py-1 rounded text-slate-600 hover:bg-slate-100";
+      document.getElementById("googleAuthBtn").classList.toggle("hidden", isOfficialMode);
+      document.getElementById("authHint").textContent =
+        mode === "admin" ? "Super Admin login only (created in Supabase/Admin)."
+        : mode === "cmd" ? "CMD login only (created by Admin/CMD; equal authority to Admin)."
+        : isSignup ? "Create a public account to participate & apply."
+        : "Login with your Vijayasthambh Foundation account.";
+      document.getElementById("authSubmitBtn").textContent =
+        mode === "admin" ? "Admin Login"
+        : mode === "cmd" ? "CMD Login"
+        : isSignup ? "Create Account" : "Login";
+
+      const modes = ["login", "signup", "admin", "cmd"];
+      const ids = ["tabLoginBtn", "tabSignupBtn", "tabAdminBtn", "tabCmdBtn"];
+      modes.forEach((m, i) => {
+        document.getElementById(ids[i]).className = m === mode
+          ? "font-semibold text-xs px-2.5 py-1.5 rounded bg-slate-950 text-amber-400"
+          : "font-semibold text-xs px-2.5 py-1.5 rounded text-slate-600 hover:bg-slate-100";
+      });
     }
 
     async function handleGoogleLogin() {
@@ -291,13 +343,61 @@
           await sb.from("profiles").upsert([{ id: data.user.id, email, full_name: fullName || email.split("@")[0], role: "user" }]);
         }
         msg.className = "text-xs text-center text-emerald-600";
-        msg.textContent = "Account created! Check email if confirmation is enabled, then login.";
+        msg.textContent = "Account created! Please login.";
+        return;
+      }
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) { msg.className = "text-xs text-center text-red-600"; msg.textContent = error.message; return; }
+
+      const { data: prof } = await sb.from("profiles").select("*").eq("id", data.user.id).single();
+      if (authMode === "admin" && prof?.role !== "admin") {
+        await sb.auth.signOut();
+        msg.className = "text-xs text-center text-red-600";
+        msg.textContent = "Access denied: this account is not Super Admin.";
+        return;
+      }
+      if (authMode === "cmd" && prof?.role !== "cmd") {
+        await sb.auth.signOut();
+        msg.className = "text-xs text-center text-red-600";
+        msg.textContent = "Access denied: this account is not CMD.";
+        return;
+      }
+
+      msg.className = "text-xs text-center text-emerald-600";
+      msg.textContent = "Logged in!";
+      setTimeout(() => { closeModal("authModal"); if (authMode === "admin" || authMode === "cmd") switchTab("official"); }, 400);
+    });
+
+    document.getElementById("createStaffForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("staffMsg");
+      msg.textContent = "Creating official login...";
+      const { data: sessionData } = await sb.auth.getSession();
+      const token = sessionData.session?.access_token;
+
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/create-staff-user`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`,
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          full_name: document.getElementById("staffName").value.trim(),
+          email: document.getElementById("staffEmail").value.trim(),
+          password: document.getElementById("staffPass").value,
+          role: document.getElementById("staffRole").value
+        })
+      });
+      const json = await res.json();
+      if (!res.ok || json.error) {
+        msg.className = "text-xs font-medium text-red-600";
+        msg.textContent = json.error || "Failed to create official login.";
       } else {
-        const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) { msg.className = "text-xs text-center text-red-600"; msg.textContent = error.message; return; }
-        msg.className = "text-xs text-center text-emerald-600";
-        msg.textContent = "Logged in!";
-        setTimeout(() => closeModal("authModal"), 500);
+        msg.className = "text-xs font-medium text-emerald-700";
+        msg.textContent = `Created ${json.role.toUpperCase()} login for ${json.email}!`;
+        e.target.reset();
       }
     });
 
@@ -306,6 +406,7 @@
       currentUser = null;
       currentProfile = null;
       updateAuthUI();
+      switchTab("public");
     }
 
     async function syncSession() {
@@ -325,17 +426,21 @@
       const loginBtn = document.getElementById("loginBtn");
       const logoutBtn = document.getElementById("logoutBtn");
       const roleInfo = document.getElementById("roleInfo");
+      const staffBox = document.getElementById("staffCreatorBox");
 
       if (currentUser) {
-        badge.textContent = `${currentProfile?.role || "user"}`;
+        const role = currentProfile?.role || "user";
+        badge.textContent = role;
         badge.classList.remove("hidden");
         loginBtn.classList.add("hidden");
         logoutBtn.classList.remove("hidden");
-        roleInfo.textContent = `Signed in as ${currentUser.email} • Role: ${(currentProfile?.role || "user").toUpperCase()}`;
+        roleInfo.textContent = `Signed in as ${currentUser.email} • Role: ${role.toUpperCase()}`;
+        staffBox.classList.toggle("hidden", !["admin", "cmd"].includes(role));
       } else {
         badge.classList.add("hidden");
         loginBtn.classList.remove("hidden");
         logoutBtn.classList.add("hidden");
+        staffBox.classList.add("hidden");
         roleInfo.textContent = "Sign in with an official account to manage events, competitions, and VFMEM00XXXX approvals.";
       }
     }
@@ -481,6 +586,33 @@
       else loadMemberships();
     }
 
+    async function loadAllSubmissions() {
+      const box = document.getElementById("allSubmissionsList");
+      const { data, error } = await sb.from("submissions").select("*, competitions(title), profiles(full_name, email)").order("created_at", { ascending: false });
+      if (error) { box.innerHTML = `<p class="text-slate-400">Official access required to view all submissions.</p>`; return; }
+      if (!data?.length) { box.innerHTML = `<p class="text-slate-400">No submissions yet.</p>`; return; }
+      box.innerHTML = data.map(s => `
+        <div class="border rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <strong>${s.profiles?.full_name || s.profiles?.email || "User"}</strong> • ${s.competitions?.title || "Competition"}
+            <div class="text-xs text-slate-500">Marks: <strong>${s.marks ?? "-"}</strong> • Status: <strong>${s.result_status}</strong> • Winner Cert Approved: <strong>${s.certificate_approved ? "Yes" : "No"}</strong></div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="updateSubmission('${s.id}', 'winner', true)" class="bg-amber-500 text-slate-950 text-xs font-semibold px-3 py-1.5 rounded-lg">Mark Winner &amp; Approve Cert</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function updateSubmission(id, status, approved) {
+      const marksInput = prompt("Enter marks (leave blank to keep current):");
+      const payload = { result_status: status, certificate_approved: approved };
+      if (marksInput !== null && marksInput.trim() !== "") payload.marks = Number(marksInput);
+      const { error } = await sb.from("submissions").update(payload).eq("id", id);
+      if (error) alert(error.message);
+      else loadAllSubmissions();
+    }
+
     async function loadProfileData() {
       if (!currentUser) return;
       document.getElementById("profileEmail").textContent = `${currentProfile?.full_name || ""} (${currentUser.email})`;
@@ -501,7 +633,7 @@
           <td class="py-2.5 pr-4">${s.marks ?? "Pending"}</td>
           <td class="py-2.5 pr-4 uppercase text-xs font-semibold">${s.result_status}</td>
           <td class="py-2.5 pr-4">
-            ${s.certificate_approved ? `<button onclick='openPrint("Certificate of Participation", "${currentProfile?.full_name || currentUser.email}", "${(s.competitions?.title || "Competition").replace(/'/g, "")}")' class="text-amber-700 underline text-xs">View Certificate</button>` : "Awaiting Approval"}
+            ${s.certificate_approved ? `<button onclick='openPrint("${s.result_status === "winner" ? "Certificate of Excellence (Winner)" : "Certificate of Participation"}", "${currentProfile?.full_name || currentUser.email}", "${(s.competitions?.title || "Competition").replace(/'/g, "")}")' class="text-amber-700 underline text-xs">View Certificate</button>` : "Awaiting Official Approval"}
           </td>
         </tr>
       `).join("");
